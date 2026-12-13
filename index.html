@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Aniversário • Edição Estrelada</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Plus Jakarta Sans & Caveat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        hand: ['Caveat', 'cursive'],
+                    },
+                    colors: {
+                        starlight: {
+                            bg: '#0B1021',
+                            surface: '#121933',
+                            card: '#182244',
+                            gold: '#F3D078',
+                            amber: '#D99B26',
+                            rose: '#FF8FA3',
+                            pearl: '#F8FAFC'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 5s ease-in-out infinite',
+                        'twinkle': 'twinkle 3s ease-in-out infinite',
+                        'flame': 'flameFlicker 0.8s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        twinkle: {
+                            '0%, 100%': { opacity: 0.4, transform: 'scale(0.95)' },
+                            '50%': { opacity: 1, transform: 'scale(1.08)' },
+                        },
+                        flameFlicker: {
+                            '0%': { transform: 'scale(1) rotate(-2deg)', opacity: 0.92 },
+                            '100%': { transform: 'scale(1.08, 0.95) rotate(2deg)', opacity: 1 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B1021;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B1021;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D99B26;
+            border-radius: 9999px;
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(24, 34, 68, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(243, 208, 120, 0.18);
+        }
+
+        /* 3D Wish Card Flip */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Smoke rise animation when candle blows out */
+        @keyframes smokeRise {
+            0% {
+                opacity: 0.8;
+                transform: translateY(0) scale(0.6);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-45px) scale(1.8);
+            }
+        }
+        .smoke-puff {
+            animation: smokeRise 1.6s ease-out forwards;
+        }
+
+        /* Gift Box Pulse */
+        @keyframes giftGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(243, 208, 120, 0.25), 0 0 50px rgba(255, 143, 163, 0.15); }
+            50% { box-shadow: 0 0 40px rgba(243, 208, 120, 0.55), 0 0 75px rgba(255, 143, 163, 0.35); }
+        }
+        .gift-box-glow {
+            animation: giftGlow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-starlight-bg text-starlight-pearl antialiased selection:bg-starlight-gold selection:text-starlight-bg">
+
+    <!-- Background Starfield Canvas -->
+    <canvas id="starfield-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Foreground Confetti & Fireworks Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+    <!-- ==========================================
+         1. OPENING INTERACTIVE GIFT SCREEN
+    =========================================== -->
+    <div id="opening-overlay" class="fixed inset-0 z-40 bg-starlight-bg/95 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center transition-all duration-700">
+        <!-- Ambient Radial Light -->
+        <div class="absolute w-80 h-80 sm:w-[480px] sm:h-[480px] rounded-full bg-starlight-gold/10 blur-[100px] pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-md w-full flex flex-col items-center">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-starlight-gold/10 border border-starlight-gold/30 text-starlight-gold text-xs font-semibold tracking-[0.2em] uppercase mb-6">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Convite Especial</span>
+            </span>
+
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight mb-3">
+                Hoje o céu brilha mais por você, <span id="intro-her-name" class="text-starlight-gold italic">Minha Yasmim</span>
+            </h1>
+
+            <p class="text-slate-300 text-sm sm:text-base mb-10 leading-relaxed">
+                Preparei uma pequena surpresa para celebrar o seu dia. Toque no presente abaixo para abrir.
+            </p>
+
+            <!-- Interactive Gift Button -->
+            <button onclick="openBirthdayExperience()" class="group relative w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-gradient-to-br from-starlight-card to-starlight-surface border-2 border-starlight-gold/50 gift-box-glow flex flex-col items-center justify-center gap-2 transition-transform duration-300 hover:scale-105 active:scale-95 cursor-pointer">
+                <!-- Ribbon Cross SVG -->
+                <svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)] group-hover:-translate-y-1 transition-transform">
+                    <!-- Box Base -->
+                    <rect x="20" y="42" width="60" height="44" rx="6" fill="#1E293B" stroke="#F3D078" stroke-width="2.5"/>
+                    <!-- Box Lid -->
+                    <rect x="15" y="30" width="70" height="14" rx="4" fill="#293556" stroke="#F3D078" stroke-width="2.5"/>
+                    <!-- Vertical Ribbon -->
+                    <rect x="45" y="30" width="10" height="56" fill="#FF8FA3"/>
+                    <!-- Bow Left & Right -->
+                    <path d="M50 30 C35 12, 22 22, 38 30 Z" fill="#F3D078"/>
+                    <path d="M50 30 C65 12, 78 22, 62 30 Z" fill="#F3D078"/>
+                </svg>
+                <span class="text-xs font-bold uppercase tracking-widest text-starlight-gold group-hover:text-white transition-colors">
+                    Toque para Abrir
+                </span>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TOP NAVIGATION BAR
+    =========================================== -->
+    <header class="fixed top-0 left-0 right-0 z-30 px-4 py-3.5 bg-starlight-bg/75 backdrop-blur-md border-b border-starlight-gold/15">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <a href="#hero" class="flex items-center gap-2.5 group">
+                <div class="w-8 h-8 rounded-full bg-starlight-gold/15 border border-starlight-gold/40 flex items-center justify-center text-starlight-gold">
+                    <i data-lucide="sparkles" class="w-4 h-4 group-hover:rotate-45 transition-transform"></i>
+                </div>
+                <span class="font-serif font-bold text-base sm:text-lg tracking-wide text-white">
+                    <span id="nav-her-name" class="text-starlight-gold">Minha Yasmim</span> •
+                    <span id="nav-age" class="text-starlight-rose text-sm font-sans font-semibold">16 Anos</span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-4">
+                <nav class="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-widest text-slate-300">
+                    <a href="#contador" class="hover:text-starlight-gold transition-colors">Seu Brilho</a>
+                    <a href="#bolo" class="hover:text-starlight-gold transition-colors">Fazer Pedido</a>
+                </nav>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         2. HERO SECTION (CELEBRATION)
+    =========================================== -->
+    <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center px-4 pt-24 pb-16 text-center z-10">
+        <!-- Soft Golden & Rose Aura -->
+        <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[560px] h-[320px] sm:h-[560px] bg-gradient-to-tr from-starlight-gold/15 via-starlight-rose/10 to-transparent rounded-full blur-[110px] pointer-events-none"></div>
+
+        <!-- Constellation Emblem -->
+        <div class="mb-6 relative animate-float">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full glass-panel flex items-center justify-center shadow-xl relative">
+                <svg viewBox="0 0 100 100" class="w-12 h-12 sm:w-14 sm:h-14 text-starlight-gold">
+                    <!-- 4-point sparkle star -->
+                    <path d="M50 8 C52 36, 64 48, 92 50 C64 52, 52 64, 50 92 C48 64, 36 52, 8 50 C36 48, 48 36, 50 8 Z" fill="currentColor"/>
+                    <circle cx="24" cy="24" r="3" fill="#FF8FA3"/>
+                    <circle cx="78" cy="26" r="2.5" fill="#F8FAFC"/>
+                    <circle cx="75" cy="76" r="3" fill="#FF8FA3"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Main Serif Headline -->
+        <h1 id="hero-title" class="font-serif font-extrabold text-4xl sm:text-6xl md:text-7xl tracking-tight leading-[1.1] max-w-4xl mb-5 text-white">
+            Feliz Aniversário, <span class="text-starlight-gold italic">Minha Yasmim</span>!
+        </h1>
+
+        <!-- Subtitle -->
+        <p id="hero-subtitle" class="text-slate-300 text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-9 font-light">
+            Minha Vivi, que este novo ciclo venha repleto de risadas leves, sonhos realizados e momentos inesquecíveis. O mundo ficou muito mais bonito no dia em que você nasceu.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto max-w-md sm:max-w-none">
+            <button onclick="launchConfettiBurst(90)" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-starlight-gold to-amber-400 hover:from-amber-300 hover:to-starlight-gold text-starlight-bg font-bold text-sm tracking-wide shadow-lg shadow-starlight-gold/25 transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="party-popper" class="w-4 h-4"></i>
+                <span>Soltar Mais Confetes</span>
+            </button>
+            <button onclick="playBirthdayMelody()" class="w-full sm:w-auto px-6 py-4 rounded-2xl glass-panel hover:bg-white/10 text-starlight-gold font-semibold text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="music" class="w-4 h-4"></i>
+                <span>Tocar Parabéns ♪</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         3. LIFE & SHINE COUNTER
+    =========================================== -->
+    <section id="contador" class="relative py-16 px-4 z-10 max-w-4xl mx-auto">
+        <div class="rounded-3xl glass-panel p-6 sm:p-10 text-center shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-16 -bottom-16 w-48 h-48 bg-starlight-rose/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <span class="text-xs font-bold uppercase tracking-[0.25em] text-starlight-rose">CONSTELAÇÃO PARTICULAR</span>
+            <h2 class="font-serif font-bold text-2xl sm:text-3xl text-white mt-2 mb-2">
+                Há quanto tempo você ilumina o mundo
+            </h2>
+            <p class="text-slate-400 text-xs sm:text-sm mb-8">
+                Cada segundo desde a sua chegada torna tudo ao redor mais especial.
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-2xl mx-auto">
+                <div class="p-4 rounded-2xl bg-starlight-bg/70 border border-starlight-gold/20">
+                    <div id="life-days" class="font-serif font-bold text-3xl sm:text-4xl text-starlight-gold">0</div>
+                    <div class="text-xs uppercase tracking-widest text-slate-400 mt-1">Dias de Brilho</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-starlight-bg/70 border border-starlight-gold/20">
+                    <div id="life-hours" class="font-serif font-bold text-3xl sm:text-4xl text-white">0</div>
+                    <div class="text-xs uppercase tracking-widest text-slate-400 mt-1">Horas</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-starlight-bg/70 border border-starlight-gold/20">
+                    <div id="life-mins" class="font-serif font-bold text-3xl sm:text-4xl text-starlight-rose">0</div>
+                    <div class="text-xs uppercase tracking-widest text-slate-400 mt-1">Minutos</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-starlight-bg/70 border border-starlight-gold/20">
+                    <div id="life-secs" class="font-serif font-bold text-3xl sm:text-4xl text-starlight-gold">0</div>
+                    <div class="text-xs uppercase tracking-widest text-slate-400 mt-1">Segundos</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         4. INTERACTIVE BIRTHDAY CAKE & FINAL LETTER
+    =========================================== -->
+    <section id="bolo" class="relative py-20 px-4 z-10 max-w-3xl mx-auto text-center">
+        <div class="rounded-3xl glass-panel p-6 sm:p-12 shadow-2xl relative overflow-hidden">
+            <span class="text-xs font-bold uppercase tracking-[0.25em] text-starlight-gold">O GRANDE MOMENTO</span>
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl text-white mt-2 mb-3">
+                Feche os Olhos e Faça um Pedido
+            </h2>
+            <p id="cake-instruction" class="text-slate-300 text-sm sm:text-base mb-8 max-w-md mx-auto">
+                Toque no botão abaixo para assoprar a vela e desbloquear sua carta especial de aniversário.
+            </p>
+
+            <!-- Custom SVG Birthday Cake with Animated Candle -->
+            <div class="relative w-60 h-60 mx-auto mb-6 flex items-center justify-center select-none">
+                <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)]">
+                    <!-- Plate -->
+                    <ellipse cx="110" cy="188" rx="92" ry="14" fill="#1E293B" stroke="#F3D078" stroke-width="2"/>
+                    <!-- Bottom Cake Tier -->
+                    <rect x="42" y="132" width="136" height="52" rx="12" fill="#293556" stroke="#F3D078" stroke-width="2"/>
+                    <!-- Bottom Frosting Drips -->
+                    <path d="M42 142 Q55 156 68 142 Q81 156 94 142 Q107 156 120 142 Q133 156 146 142 Q159 156 178 142 L178 134 Q178 132 166 132 L54 132 Q42 132 42 134 Z" fill="#FF8FA3"/>
+                    <!-- Top Cake Tier -->
+                    <rect x="62" y="88" width="96" height="44" rx="10" fill="#1E293B" stroke="#F3D078" stroke-width="2"/>
+                    <!-- Top Frosting -->
+                    <path d="M62 98 Q74 110 86 98 Q98 110 110 98 Q122 110 134 98 Q146 110 158 98 L158 90 Q158 88 148 88 L72 88 Q62 88 62 90 Z" fill="#F3D078"/>
+                    <!-- Decorative Pearls -->
+                    <circle cx="75" cy="164" r="3" fill="#F3D078"/>
+                    <circle cx="110" cy="164" r="3" fill="#FF8FA3"/>
+                    <circle cx="145" cy="164" r="3" fill="#F3D078"/>
+
+                    <!-- Candle Stick -->
+                    <rect x="104" y="54" width="12" height="34" rx="3" fill="#FFFBEB" stroke="#D99B26" stroke-width="1.5"/>
+                    <path d="M104 62 L116 68 M104 72 L116 78" stroke="#FF8FA3" stroke-width="2.5"/>
+
+                    <!-- Candle Flame (Toggled off when blown out) -->
+                    <g id="candle-flame-group" class="origin-[110px_48px] animate-flame">
+                        <!-- Outer Glow -->
+                        <circle cx="110" cy="42" r="16" fill="rgba(243, 208, 120, 0.28)"/>
+                        <!-- Outer Flame -->
+                        <path d="M110 24 C118 35, 118 48, 110 51 C102 48, 102 35, 110 24 Z" fill="#F59E0B"/>
+                        <!-- Inner Flame -->
+                        <path d="M110 32 C114 39, 114 47, 110 49 C106 47, 106 39, 110 32 Z" fill="#FEF08A"/>
+                    </g>
+
+                    <!-- Smoke Group (Hidden initially) -->
+                    <g id="candle-smoke-group" class="hidden">
+                        <circle cx="110" cy="44" r="5" fill="rgba(248, 250, 252, 0.5)" class="smoke-puff"/>
+                        <circle cx="114" cy="36" r="7" fill="rgba(248, 250, 252, 0.35)" class="smoke-puff"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Blow Candle Button -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button id="blow-candle-btn" onclick="blowOutCandle()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-starlight-rose to-pink-500 hover:from-pink-400 hover:to-starlight-rose text-starlight-bg font-bold text-sm uppercase tracking-wider shadow-lg shadow-starlight-rose/30 transition-all hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="wind" class="w-4 h-4"></i>
+                    <span>Fazer Pedido e Apagar Vela</span>
+                </button>
+                <button id="relight-btn" onclick="relightCandle()" class="hidden px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-slate-300 font-semibold transition cursor-pointer">
+                    Acender Novamente
+                </button>
+            </div>
+
+            <!-- REVEALED BIRTHDAY LETTER -->
+            <div id="birthday-letter-box" class="hidden mt-10 text-left p-6 sm:p-9 rounded-3xl bg-starlight-bg/90 border border-starlight-gold/50 shadow-2xl transition-all duration-700">
+                <div class="flex items-center justify-between border-b border-starlight-gold/20 pb-4 mb-5">
+                    <div class="flex items-center gap-2 text-starlight-gold text-xs font-bold uppercase tracking-widest">
+                        <i data-lucide="mail-open" class="w-4 h-4"></i>
+                        <span>Para você, neste novo ciclo</span>
+                    </div>
+                    <span id="letter-date-badge" class="text-xs text-slate-400">Edição Especial</span>
+                </div>
+
+                <h3 id="letter-heading" class="font-serif font-bold text-2xl sm:text-3xl text-starlight-gold mb-4">
+                    Que o seu novo ano seja incrível!
+                </h3>
+
+                <p id="letter-body" class="text-slate-200 text-sm sm:text-base leading-relaxed whitespace-pre-line mb-6 font-light">
+                    Minha bolinha, hoje é o dia de celebrar a pessoa maravilhosa que você é. Mesmo que a gente esteja construindo nossa história aos poucos, cada conversa, cada risada e cada momento ao seu lado já fazem uma diferença enorme nos meus dias.
+
+                    Desejo que nunca falte brilho nos seus olhos, leveza nos seus passos e motivos de sobra para você sorrir esse sorriso lindo. Que todos os seus planos saiam do papel neste novo ano de vida!
+                </p>
+
+                <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400">Com muito carinho,</p>
+                        <p id="letter-signature" class="font-hand text-2xl text-starlight-rose font-bold mt-0.5">Iaguinho</p>
+                    </div>
+                    <button onclick="launchConfettiBurst(100)" class="px-4 py-2 rounded-xl bg-starlight-gold/15 hover:bg-starlight-gold text-starlight-gold hover:text-starlight-bg text-xs font-bold transition cursor-pointer">
+                        Celebrar ✨
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative z-10 py-10 px-4 text-center border-t border-white/10 text-slate-500 text-xs">
+        <p class="font-serif italic text-sm text-slate-300 mb-1">
+            "Que a sua luz continue guiando os melhores dias."
+        </p>
+        <p>Feito especialmente para celebrar o aniversário de <span class="her-name-inline text-starlight-gold font-semibold">você</span>.</p>
+    </footer>
+
+    <!-- ==========================================
+         APPLICATION LOGIC
+    =========================================== -->
+    <script id="birthday-app-script">
+        const DEFAULT_BIRTHDAY_DATA = {
+            herName: "Minha Yasmim",
+            age: 16,
+            birthDate: "2010-12-13",
+            senderName: "Iaguinho",
+            heroSubtitle: "Minha vivi, você foi simplesmente a melhor coisa que aconteceu no meu ano inteiro, e logo agora no finalzinho kkkkkkkkkkk, e hoje voce completa 16!!!!!!!!!! ebaaaaaaaaaaaaaa, que a gente continue sempre apaixonado, até o fim dos tempos <3",
+            letterHeading: "Que o seu novo ano seja inesquecível!",
+            letterBody: "Minha bolinha, hoje é o dia de celebrar a pessoa maravilhosa que você é. Mesmo que a gente esteja construindo nossa história aos poucos, cada conversa, cada risada e cada momento ao seu lado já fazem uma diferença enorme nos meus dias.\n\nDesejo que nunca falte brilho nos seus olhos, leveza nos seus passos e motivos de sobra para você sorrir esse sorriso lindo. Que todos os seus planos saiam do papel neste novo ano de vida!"
+        };
+
+        const appState = DEFAULT_BIRTHDAY_DATA;
+        let audioCtx = null;
+        let candleBlown = false;
+
+        // ==========================================
+        // RENDER INTERFACE
+        // ==========================================
+        function renderPage() {
+            const name = appState.herName || "Aniversariante";
+            const age = appState.age;
+
+            document.getElementById('intro-her-name').textContent = name;
+            document.getElementById('nav-her-name').textContent = name;
+            document.getElementById('nav-age').textContent = `${age} Anos`;
+            document.getElementById('hero-title').innerHTML = `Feliz Aniversário, <span class="text-starlight-gold italic">${escapeHTML(name)}</span>!`;
+            document.getElementById('hero-subtitle').textContent = appState.heroSubtitle;
+
+            document.getElementById('letter-heading').textContent = appState.letterHeading;
+            document.getElementById('letter-body').textContent = appState.letterBody;
+            document.getElementById('letter-signature').textContent = appState.senderName;
+            document.getElementById('letter-date-badge').textContent = `Especial • ${age} Anos`;
+
+            document.querySelectorAll('.her-name-inline').forEach(el => el.textContent = name);
+
+            updateLifeCounter();
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // OPENING EXPERIENCE & CANDLE INTERACTION
+        // ==========================================
+        function openBirthdayExperience() {
+            const overlay = document.getElementById('opening-overlay');
+            overlay.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+            setTimeout(() => overlay.classList.add('hidden'), 700);
+            launchConfettiBurst(120);
+            playBirthdayMelody();
+        }
+
+        function blowOutCandle() {
+            if (candleBlown) return;
+            candleBlown = true;
+
+            // Hide flame, show smoke
+            document.getElementById('candle-flame-group').classList.add('hidden');
+            const smoke = document.getElementById('candle-smoke-group');
+            smoke.classList.remove('hidden');
+
+            // Update buttons & text
+            document.getElementById('blow-candle-btn').classList.add('hidden');
+            document.getElementById('relight-btn').classList.remove('hidden');
+            document.getElementById('cake-instruction').textContent = "Pedido feito! Que as estrelas conspirem a favor de cada sonho seu.";
+
+            // Reveal letter & celebrate
+            const letterBox = document.getElementById('birthday-letter-box');
+            letterBox.classList.remove('hidden');
+            launchConfettiBurst(150);
+            playBirthdayMelody();
+
+            setTimeout(() => {
+                letterBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 350);
+        }
+
+        function relightCandle() {
+            candleBlown = false;
+            document.getElementById('candle-flame-group').classList.remove('hidden');
+            document.getElementById('candle-smoke-group').classList.add('hidden');
+            document.getElementById('blow-candle-btn').classList.remove('hidden');
+            document.getElementById('relight-btn').classList.add('hidden');
+            document.getElementById('cake-instruction').textContent = "Toque no botão abaixo para assoprar a vela e desbloquear sua carta especial de aniversário.";
+        }
+
+        // ==========================================
+        // LIFE COUNTER (FROM BIRTH DATE)
+        // ==========================================
+        function updateLifeCounter() {
+            const [year, month, day] = appState.birthDate.split('-').map(Number);
+            const birth = new Date(year, month - 1, day);
+            const now = new Date();
+            const hasBeenBorn = now >= birth;
+            const days = hasBeenBorn
+                ? (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(year, month - 1, day)) / 86400000
+                : 0;
+            const hours = hasBeenBorn ? now.getHours() : 0;
+            const mins = hasBeenBorn ? now.getMinutes() : 0;
+            const secs = hasBeenBorn ? now.getSeconds() : 0;
+
+            document.getElementById('life-days').textContent = days.toLocaleString('pt-BR');
+            document.getElementById('life-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('life-mins').textContent = String(mins).padStart(2, '0');
+            document.getElementById('life-secs').textContent = String(secs).padStart(2, '0');
+        }
+        setInterval(updateLifeCounter, 1000);
+
+        // ==========================================
+        // WEB AUDIO SYNTHESIZER (HAPPY BIRTHDAY MELODY)
+        // ==========================================
+        function triggerTone(freq, startTime, duration) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, startTime);
+
+                gain.gain.setValueAtTime(0.001, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.14, startTime + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            } catch (e) {
+                console.warn("Audio blocked", e);
+            }
+        }
+
+        function playBirthdayMelody() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime + 0.05;
+                // "Parabéns pra você" melody notes in C major
+                const melody = [
+                    { f: 261.63, t: 0.0, d: 0.32 }, // C4
+                    { f: 261.63, t: 0.35, d: 0.32 }, // C4
+                    { f: 293.66, t: 0.70, d: 0.60 }, // D4
+                    { f: 261.63, t: 1.35, d: 0.60 }, // C4
+                    { f: 349.23, t: 2.00, d: 0.60 }, // F4
+                    { f: 329.63, t: 2.65, d: 1.05 }, // E4
+
+                    { f: 261.63, t: 3.85, d: 0.32 }, // C4
+                    { f: 261.63, t: 4.20, d: 0.32 }, // C4
+                    { f: 293.66, t: 4.55, d: 0.60 }, // D4
+                    { f: 261.63, t: 5.20, d: 0.60 }, // C4
+                    { f: 392.00, t: 5.85, d: 0.60 }, // G4
+                    { f: 349.23, t: 6.50, d: 1.10 }  // F4
+                ];
+
+                melody.forEach(n => triggerTone(n.f, now + n.t, n.d));
+            } catch (e) {
+                console.warn("Audio error", e);
+            }
+        }
+
+        // ==========================================
+        // CONFETTI & STARBURST ENGINE
+        // ==========================================
+        let confettiParticles = [];
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+        resizeConfettiCanvas();
+
+        function launchConfettiBurst(count = 80) {
+            const colors = ['#F3D078', '#FF8FA3', '#F8FAFC', '#FBBF24', '#F472B6'];
+            for (let i = 0; i < count; i++) {
+                confettiParticles.push({
+                    x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+                    y: confettiCanvas.height * 0.45,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 0.85) * 15,
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 10,
+                    life: 1.0,
+                    decay: Math.random() * 0.012 + 0.008
+                });
+            }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles = confettiParticles.filter(p => p.life > 0);
+
+            confettiParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.32; // gravity
+                p.vx *= 0.98;
+                p.rotation += p.rotSpeed;
+                p.life -= p.decay;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rotation * Math.PI) / 180);
+                confettiCtx.globalAlpha = Math.max(0, p.life);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                confettiCtx.restore();
+            });
+
+            requestAnimationFrame(animateConfetti);
+        }
+        animateConfetti();
+
+        // ==========================================
+        // BACKGROUND TWINKLING STARFIELD
+        // ==========================================
+        function initStarfield() {
+            const canvas = document.getElementById('starfield-canvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                stars = Array.from({ length: 95 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.8 + 0.3,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.03 + 0.01,
+                    color: Math.random() > 0.65 ? '#F3D078' : (Math.random() > 0.5 ? '#FF8FA3' : '#FFFFFF')
+                }));
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    s.phase += s.speed;
+                    const alpha = 0.25 + ((Math.sin(s.phase) + 1) / 2) * 0.75;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = s.color;
+                    ctx.globalAlpha = alpha;
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            draw();
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Start on Load
+        window.onload = function() {
+            renderPage();
+            initStarfield();
+        };
+    </script>
+</body>
+</html>
